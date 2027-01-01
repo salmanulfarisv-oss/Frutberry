@@ -1,413 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4a1560">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
-<title>Frutberry – Juice Supply Ledger</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a1560"><title>Frutberry B2B Management</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbf7f0;--card:#fff;--ink:#2a2118;--mute:#7a6c5d;--line:#e8dfd2;--acc:#e8750a;--accink:#fff;--red:#c0392b;--green:#1e8a4c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1713;--card:#272019;--ink:#f3ebe0;--mute:#a89886;--line:#3a3025;--acc:#f08a24;--accink:#1b1713;--red:#ff7b6b;--green:#4cc983}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:70px}
-header{padding:14px 16px 6px;font-weight:700;font-size:20px}
-main{padding:8px 14px;max-width:640px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat small{color:var(--mute);display:block;font-size:12px}
-.stat b{font-size:20px}
-label{font-size:12px;color:var(--mute);display:block;margin-top:8px}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-button{font:inherit;border:0;border-radius:8px;padding:11px 14px;background:var(--acc);color:var(--accink);font-weight:600;width:100%;margin-top:12px}
-button.sm{width:auto;padding:4px 10px;margin:0;background:transparent;color:var(--red);border:1px solid var(--line);font-weight:400}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.row small{color:var(--mute);display:block}
-.red{color:var(--red)}.green{color:var(--green)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav a{flex:1;text-align:center;padding:12px 0;color:var(--mute);font-size:14px;text-decoration:none}
-nav a.on{color:var(--acc);font-weight:700}
-h3{margin:14px 0 2px;font-size:15px}
-a.tel{color:var(--acc)}
-.tot{font-weight:700;margin-top:8px}
-#login{position:fixed;inset:0;background:var(--bg);z-index:9;padding:60px 20px;display:block}#login .card{max-width:360px;margin:auto}#err{color:var(--red);font-size:13px;margin-top:8px}
-@media print{header,nav,.no-print,main>*:not(#bill){display:none!important}#bill{border:0}body{background:#fff;color:#000}}
-.status{display:inline-block;padding:3px 7px;border-radius:20px;background:var(--bg);border:1px solid var(--line);font-size:11px;color:var(--acc)}#app select{max-width:100%}\n</style>
-</head>
+:root{--bg:#fbf7f0;--card:#fff;--ink:#2a2118;--muted:#786b5e;--line:#e8dfd2;--accent:#6b267b;--green:#16834a;--red:#bd382d;--amber:#a66a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Arial;padding-bottom:76px}
+header{background:var(--accent);color:white;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:750;font-size:18px}
+header button{width:auto;margin:0;background:#fff;color:var(--accent)}main{max-width:1000px;margin:auto;padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow:auto;background:var(--card);border-top:1px solid var(--line);z-index:3}
+nav button{flex:1;min-width:76px;border-radius:0;margin:0;padding:12px 5px;background:transparent;color:var(--muted);font-size:12px}
+nav button.active{color:var(--accent);font-weight:800;border-top:3px solid var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.stat small{display:block;color:var(--muted)}.stat b{font-size:21px}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+button{border:0;border-radius:8px;padding:10px 13px;background:var(--accent);color:#fff;font:inherit;font-weight:650;cursor:pointer;margin-top:10px}
+button.secondary{background:#eee7f0;color:var(--accent)}button.danger{background:#fff0ee;color:var(--red)}button:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row small{display:block;color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{margin:3px 0;padding:6px 9px;font-size:12px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#eee;color:#555;font-size:11px;font-weight:700}.approved,.delivered,.paid{background:#e5f5eb;color:var(--green)}.pending,.partial{background:#fff3d9;color:var(--amber)}.rejected,.cancelled{background:#ffebe8;color:var(--red)}
+h2{font-size:18px;margin:7px 0}h3{font-size:15px;margin:15px 0 5px}.muted{color:var(--muted)}.money{font-weight:750}.right{text-align:right}.empty{padding:20px;text-align:center;color:var(--muted)}
+#login{position:fixed;inset:0;background:var(--bg);z-index:10;padding:50px 16px}#login .card{max-width:380px;margin:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.tablewrap{overflow:auto}
+@media(min-width:700px){main{padding:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style></head>
 <body>
-<header style="display:flex;justify-content:space-between;align-items:center">🍓 Frutberry<button id="lo" class="sm" style="display:none;color:var(--mute)" onclick="logout()">Logout</button></header>
-<main id="app"></main>
-<nav id="nav"></nav>
-<script>
-var ADMIN=false;var S={shops:[],sales:[],buys:[],items:[],orders:[],payments:[]},tab='home',date=today(),open=null;
-function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function save(){}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function money(n){return '₹'+(Math.round(n*100)/100).toLocaleString('en-IN')}
-function v(id){return document.getElementById(id).value}
-function shopName(id){var s=S.shops.find(function(x){return x.id===id});return s?s.name:'(deleted)'}
-function bal(id){return S.sales.filter(function(x){return x.shop===id}).reduce(function(a,x){return a+x.amount-x.paid},0)}
-function balTxt(b){return b>0?'<b class="red">'+money(b)+' due</b>':b<0?'<b class="green">'+money(-b)+' advance</b>':'<b>Nil</b>'}
-function sum(arr,k){return arr.reduce(function(a,x){return a+x[k]},0)}
-
-
-function ikey(n){return String(n==null?'':n).trim().toLowerCase()}
-function stockList(){
-  var m={};
-  S.buys.forEach(function(x){var k=ikey(x.item);if(!k)return;m[k]=m[k]||{key:k,name:x.item,bought:0,sold:0,min:5};m[k].bought+=x.qty});
-  S.sales.forEach(function(x){var k=ikey(x.item);if(m[k])m[k].sold+=x.qty});
-  S.items.forEach(function(i){if(m[i.id])m[i.id].min=i.min});
-  return Object.keys(m).map(function(k){var o=m[k];o.left=Math.round((o.bought-o.sold)*100)/100;return o}).sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1});
-}
-function stockBlock(){
-  var l=stockList();if(!l.length)return '';
-  var low=l.filter(function(o){return o.left<=o.min});
-  var h=low.length?'<div class="card" style="border-color:var(--red)"><b class="red">⚠ Low stock: '+low.map(function(o){return esc(o.name)+' ('+o.left+')'}).join(', ')+'</b></div>':'';
-  h+='<h3>Stock (purchased minus sold)</h3><div class="card">'+l.map(function(o){var lw=o.left<=o.min;return '<div class="row" data-k="'+esc(o.key)+'"'+(ADMIN?' onclick="setMin(this.dataset.k)"':'')+'><div>'+esc(o.name)+'<small>Bought '+o.bought+' · Sold '+o.sold+' · Alert at '+o.min+'</small></div><div class="'+(lw?'red':'green')+'" style="text-align:right"><b>'+o.left+'</b>'+(lw?'<small class="red">Low stock</small>':'')+'</div></div>'}).join('')+(ADMIN?'<small>Tap an item to change its alert level.</small>':'')+'</div>';
-  return h;
-}
-function setMin(k){
-  if(!ADMIN)return;
-  var it=stockList().find(function(o){return o.key===k});if(!it)return;
-  var n=prompt('Alert when stock of '+it.name+' is at or below:',it.min);if(n===null)return;
-  DB.add('items',{id:k,name:it.name,min:+n||0});
-}
-var areaF='';
-function areas(){var m={};S.shops.forEach(function(x){var a=(x.place||'').trim();if(a)m[a.toLowerCase()]=m[a.toLowerCase()]||a});return Object.keys(m).map(function(k){return m[k]}).sort()}
-function setArea(a){areaF=a;render()}
-function shopsF(){return areaF?S.shops.filter(function(x){return (x.place||'').trim().toLowerCase()===areaF.toLowerCase()}):S.shops}
-function go(t){tab=t;open=null;render()}
-function setDate(d){date=d||today();render()}
-function dateBox(){return '<label>Date</label><input type="date" value="'+date+'" onchange="setDate(this.value)">'}
-
-
-// ===== B2B ORDER MANAGEMENT (new collections; existing sales ledger is retained) =====
-var b2bCart=[];
-function b2bOrders(){
-  var customers=S.shops.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
-  var stock=stockList();
-  var h='<h3>Create B2B order</h3><div class="card">'+
-    '<label>Distributor / B2B customer</label><select id="b2bShop"><option value="">Choose customer</option>'+
-    customers.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+(c.place?' — '+esc(c.place):'')+'</option>'}).join('')+'</select>'+
-    '<div class="grid"><div><label>Order date</label><input id="b2bDate" type="date" value="'+date+'"></div><div><label>Required delivery date</label><input id="b2bDelivery" type="date"></div></div>'+
-    '<label>Product / item</label><select id="b2bItem"><option value="">Choose item from stock</option>'+
-    stock.map(function(x){return '<option value="'+esc(x.name)+'">'+esc(x.name)+' · available '+x.left+'</option>'}).join('')+'</select>'+
-    '<div class="grid"><div><label>Quantity (bottles)</label><input id="b2bQty" type="number" min="1" step="1" inputmode="numeric"></div><div><label>B2B unit rate (₹)</label><input id="b2bRate" type="number" min="0" step=".01" inputmode="decimal"></div></div>'+
-    '<button onclick="b2bAddLine()">Add item to order</button>'+
-    '<div id="b2bCartBox">'+b2bCartHtml()+'</div>'+
-    '<label>Order notes</label><input id="b2bNotes" placeholder="Delivery instructions / remarks">'+
-    '<button onclick="b2bSaveOrder()">Save B2B order</button></div>';
-  var list=S.orders.slice().sort(function(a,b){return String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||''))});
-  h+='<h3>B2B order register</h3><div class="card">'+(list.length?list.map(function(o){
-    var c=S.shops.find(function(x){return x.id===o.shop})||{};
-    var status=o.status||'Pending';
-    return '<div class="row" style="align-items:flex-start"><div style="flex:1"><b>'+esc(o.orderNo||o.id)+'</b> · '+esc(c.name||'(customer)')+
-      '<small>'+esc(o.date||'')+(o.deliveryDate?' · Delivery: '+esc(o.deliveryDate):'')+' · '+(o.lines||[]).map(function(l){return esc(l.item)+' × '+l.qty}).join(', ')+'</small>'+
-      '<small>Total '+money(o.total||0)+' · Received '+money(o.received||0)+' · Balance '+money(Math.max(0,(o.total||0)-(o.received||0)))+'</small>'+
-      '<small>Payment: '+esc(o.paymentStatus||((o.received||0)>=(o.total||0)?'Paid':(o.received||0)>0?'Part-paid':'Unpaid'))+'</small></div>'+
-      '<div style="min-width:122px;text-align:right"><span class="status">'+esc(status)+'</span><label>Update status</label><select onchange="b2bSetStatus(\''+o.id+'\',this.value)">'+
-      ['Pending','Confirmed','Processing','Dispatched','Delivered','Cancelled'].map(function(st){return '<option '+(st===status?'selected':'')+'>'+st+'</option>'}).join('')+
-      '</select><button class="sm" style="color:var(--acc);margin-top:7px" onclick="b2bPay(\''+o.id+'\')">Add payment</button></div></div>';
-  }).join(''):'<small>No B2B orders yet.</small>')+'</div>';
-  return h;
-}
-function b2bCartHtml(){
-  if(!b2bCart.length)return '<small style="color:var(--mute)">No items added yet.</small>';
-  return b2bCart.map(function(l,i){return '<div class="row"><div>'+esc(l.item)+'<small>'+l.qty+' × '+money(l.rate)+'</small></div><div>'+money(l.qty*l.rate)+' <button class="sm" onclick="b2bRemoveLine('+i+')">Remove</button></div></div>'}).join('')+
-    '<div class="tot">Order total: '+money(b2bCart.reduce(function(a,l){return a+l.qty*l.rate},0))+'</div>';
-}
-function b2bAddLine(){
-  var item=v('b2bItem'),qty=Number(v('b2bQty')),rate=Number(v('b2bRate'));
-  if(!item||!Number.isFinite(qty)||qty<=0||!Number.isFinite(rate)||rate<0){alert('Choose a product and enter valid quantity and B2B rate.');return}
-  b2bCart.push({item:item,qty:qty,rate:rate});
-  render();
-}
-function b2bRemoveLine(i){b2bCart.splice(i,1);render()}
-async function b2bSaveOrder(){
-  var shop=document.getElementById('b2bShop')?.value;
-  if(!shop){alert('Choose a B2B customer.');return}
-  if(!b2bCart.length){alert('Add at least one product.');return}
-  var total=b2bCart.reduce(function(a,l){return a+l.qty*l.rate},0);
-  var id=uid(),orderNo='B2B-'+String(Date.now()).slice(-8);
-  var o={id:id,orderNo:orderNo,shop:shop,date:v('b2bDate')||date,deliveryDate:v('b2bDelivery'),lines:b2bCart.map(function(x){return Object.assign({},x)}),total:total,received:0,paymentStatus:'Unpaid',status:'Pending',notes:v('b2bNotes').trim(),ledgerPosted:false,createdAt:new Date().toISOString()};
-  try{await DB.add('orders',o);b2bCart=[];alert('B2B order '+orderNo+' saved.');}
-  catch(e){alert('Could not save B2B order: '+e.message)}
-}
-async function b2bSetStatus(id,status){
-  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
-  if(status==='Cancelled'&&o.ledgerPosted){alert('This order is already posted to the sales ledger. Please contact admin before cancelling.');render();return}
-  try{
-    if((status==='Dispatched'||status==='Delivered')&&!o.ledgerPosted){
-      var bill=nextBill();
-      for(var i=0;i<o.lines.length;i++){
-        var l=o.lines[i];
-        await DB.add('sales',{id:uid(),date:o.date,shop:o.shop,item:l.item,qty:l.qty,rate:l.rate,amount:l.qty*l.rate,paid:0,bill:bill,orderId:o.id});
-      }
-      await DB.add('orders',Object.assign({},o,{status:status,ledgerPosted:true,ledgerBill:bill,dispatchedAt:new Date().toISOString()}));
-      alert('Order posted to existing sales ledger as Bill #'+bill+'. Stock and customer balance now include this order.');
-    }else{
-      await DB.add('orders',Object.assign({},o,{status:status,updatedAt:new Date().toISOString()}));
-    }
-  }catch(e){alert('Status update failed: '+e.message)}
-}
-async function b2bPay(id){
-  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
-  var due=Math.max(0,(Number(o.total)||0)-(Number(o.received)||0));
-  var raw=prompt('Payment received for '+o.orderNo+'\\nCurrent order balance: '+money(due)+'\\nEnter amount received (₹):','');
-  if(raw===null)return;
-  var amount=Number(raw);
-  if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid payment amount.');return}
-  if(amount>due+0.0001){alert('Payment cannot exceed this order balance.');return}
-  var method=prompt('Payment method (Cash / UPI / Bank transfer / Cheque):','UPI')||'Not specified';
-  var note=prompt('Reference / remarks (optional):','')||'';
-  var paymentId=uid(),newReceived=(Number(o.received)||0)+amount;
-  try{
-    await DB.add('payments',{id:paymentId,orderId:o.id,orderNo:o.orderNo,shop:o.shop,date:today(),amount:amount,method:method,note:note,createdAt:new Date().toISOString()});
-    // Preserve the existing shop-ledger balance formula: payment is a zero-value sales row with paid amount.
-    await DB.add('sales',{id:uid(),date:today(),shop:o.shop,item:'Payment received · '+o.orderNo,qty:0,rate:0,amount:0,paid:amount,bill:0,orderId:o.id});
-    await DB.add('orders',Object.assign({},o,{received:newReceived,paymentStatus:newReceived>=Number(o.total)?'Paid':'Part-paid',updatedAt:new Date().toISOString()}));
-    alert('Payment saved. Order balance: '+money(Math.max(0,Number(o.total)-newReceived)));
-  }catch(e){alert('Payment save failed: '+e.message)}
-}
-
-
-function expB2B(){
-  var rows=[['Order No','Order Date','Delivery Date','Customer','Area','Items','Total','Received','Balance','Order Status','Payment Status']];
-  S.orders.forEach(function(o){var sh=S.shops.find(function(x){return x.id===o.shop})||{};rows.push([o.orderNo||o.id,o.date,o.deliveryDate||'',sh.name||'',sh.place||'',(o.lines||[]).map(function(l){return l.item+' x '+l.qty+' @ '+l.rate}).join('; '),o.total,o.received,Math.max(0,(o.total||0)-(o.received||0)),o.status,o.paymentStatus])});
-  downloadCSV(rows,'frutberry-b2b-orders.csv');
-}
-function expPayments(){
-  var rows=[['Date','Order No','Customer','Amount','Method','Reference']];
-  S.payments.forEach(function(p){var sh=S.shops.find(function(x){return x.id===p.shop})||{};rows.push([p.date,p.orderNo,sh.name||'',p.amount,p.method,p.note||''])});
-  downloadCSV(rows,'frutberry-b2b-payments.csv');
-}
-function downloadCSV(rows,name){
-  var c='\\ufeff'+rows.map(function(row){return row.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(',')}).join('\\r\\n');
-  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
-}
-
-function render(){
-  var tabs=[['home','Summary'],['orders','B2B Orders'],['sales','Sales'],['buys','Purchase'],['rep','Report'],['shops','B2B Customers']];
-  document.getElementById('nav').innerHTML=tabs.map(function(t){return '<a href="#" class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\');return false">'+t[1]+'</a>'}).join('');
-  var h={home:home,orders:b2bOrders,sales:sales,buys:buys,rep:report,shops:shops}[tab]();
-  document.getElementById('app').innerHTML=h;
-}
-
-function home(){
-  if(open)return ledger(open);
-  var ds=S.sales.filter(function(x){return x.date===date}),db=S.buys.filter(function(x){return x.date===date});
-  var out=S.shops.reduce(function(a,s){var b=bal(s.id);return a+(b>0?b:0)},0);var pendingB2B=S.orders.filter(function(o){return ['Pending','Confirmed','Processing'].indexOf(o.status||'Pending')>=0}).length;
-  var h=dateBox()+'<div class="grid" style="margin-top:10px">'+
-   '<div class="card stat"><small>Sales</small><b>'+money(sum(ds,'amount'))+'</b></div>'+
-   '<div class="card stat"><small>Received</small><b class="green">'+money(sum(ds,'paid'))+'</b></div>'+
-   '<div class="card stat"><small>Purchases</small><b>'+money(sum(db,'amount'))+'</b></div>'+
-   '<div class="card stat"><small>Total to collect</small><b class="red">'+money(out)+'</b></div>'+
-   '<div class="card stat"><small>Open B2B orders</small><b>'+pendingB2B+'</b></div></div>'+
-   stockBlock()+'<div class="card"><b>B2B order management</b><small style="display:block;color:var(--mute)">Create orders, update dispatch status and record customer payments.</small><button onclick="go(\'orders\')">Open B2B Orders</button></div><h3>B2B customer balances (credit / debit)</h3>'+(areas().length?'<select onchange="setArea(this.value)"><option value="">All areas</option>'+areas().map(function(a){return '<option value="'+esc(a)+'"'+(a.toLowerCase()===areaF.toLowerCase()?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>':'')+(areaF?'<div class="tot">Due in '+esc(areaF)+': '+money(shopsF().reduce(function(a,x){var b=bal(x.id);return a+(b>0?b:0)},0))+'</div>':'')+'<div class="card">';
-  h+=shopsF().length?shopsF().map(function(s){return '<div class="row" onclick="open=\''+s.id+'\';render()"><div>'+esc(s.name)+(s.place?' · '+esc(s.place):'')+'<small>'+esc(s.mobile)+'</small></div><div>'+balTxt(bal(s.id))+'</div></div>'}).join(''):'<small>Add shops first in the Shops tab.</small>';
-  return h+'</div>';
-}
-
-function ledger(id){
-  var rows=S.sales.filter(function(x){return x.shop===id}).sort(function(a,b){return a.date<b.date?-1:1}),run=0;
-  var s=S.shops.find(function(x){return x.id===id})||{name:'',mobile:''};
-  var h='<button class="sm" style="color:var(--acc)" onclick="open=null;render()">← Back</button><h3>'+esc(s.name)+(s.place?' · '+esc(s.place):'')+'</h3><small>'+esc(s.mobile)+'</small><div class="card">';
-  h+=rows.length?rows.map(function(x){run+=x.amount-x.paid;return '<div class="row"><div>'+(x.bill?'#'+x.bill+' · ':'')+esc(x.item||'Payment received')+'<small>'+x.date+(x.qty?' · '+x.qty+' × '+x.rate:'')+'</small></div><div style="text-align:right">'+(x.amount?'Sale '+money(x.amount)+'<br>':'')+(x.paid?'<span class="green">Paid '+money(x.paid)+'</span><br>':'')+'<small>Balance '+money(run)+'</small></div></div>'}).join(''):'<small>No entries yet.</small>';
-  return h+'</div><div class="tot">Current balance: '+balTxt(bal(id))+'</div>';
-}
-
-var cart=[],curShop='',curPaid='',openBill=0;
-function nextBill(){return S.sales.reduce(function(m,x){return Math.max(m,x.bill||0)},0)+1}
-function remember(){var a=document.getElementById('sh'),b=document.getElementById('pd');if(a)curShop=a.value;if(b)curPaid=b.value}
-function cartQty(k){return cart.filter(function(l){return ikey(l.item)===k}).reduce(function(a,l){return a+l.qty},0)}
-function sales(){
-  if(!S.shops.length)return '<div class="card">Add a shop first in the Shops tab.</div>';
-  var tot=cart.reduce(function(a,l){return a+l.qty*l.rate},0);
-  var h=billCard()+dateBox()+'<div class="card"><label>Shop</label><select id="sh" onchange="remember()">'+S.shops.map(function(s){return '<option value="'+s.id+'"'+(s.id===curShop?' selected':'')+'>'+esc(s.name)+(s.place?' — '+esc(s.place):'')+'</option>'}).join('')+'</select>'+
-   '<h3>Add items to bill</h3><label>Item (from purchases)</label><select id="it"><option value="">Choose item</option>'+stockList().map(function(o){return '<option value="'+esc(o.name)+'">'+esc(o.name)+' — '+o.left+' left</option>'}).join('')+'</select>'+
-   '<div class="grid"><div><label>Quantity</label><input id="q" type="number" inputmode="decimal"></div><div><label>Rate</label><input id="r" type="number" inputmode="decimal"></div></div>'+
-   '<button onclick="addLine()">+ Add to bill</button></div>';
-  h+='<div class="card"><b>Current bill</b>'+(cart.length?cart.map(function(l,i){return '<div class="row"><div>'+esc(l.item)+'<small>'+l.qty+' × '+l.rate+'</small></div><div style="text-align:right">'+money(l.qty*l.rate)+'<br><button class="sm" onclick="rmLine('+i+')">Remove</button></div></div>'}).join('')+'<div class="tot">Bill total: '+money(tot)+'</div>':'<br><small>No items added yet.</small>')+
-   '<label>Amount received now (₹)</label><input id="pd" type="number" inputmode="decimal" value="'+esc(curPaid)+'" oninput="curPaid=this.value"><button onclick="saveBill()">'+(cart.length?'Save bill':'Save payment only')+'</button></div>';
-  var d=S.sales.filter(function(x){return x.date===date}),seen={},rows=[];
-  d.forEach(function(x){
-    if(x.bill){if(seen[x.bill])return;seen[x.bill]=1;var L=d.filter(function(y){return y.bill===x.bill});
-      rows.push('<div class="row"><div>'+esc(shopName(x.shop))+' · Bill #'+x.bill+'<small>'+L.map(function(y){return esc(y.item)+' '+y.qty}).join(', ')+'</small></div><div style="text-align:right">'+money(sum(L,'amount'))+'<small>paid '+money(sum(L,'paid'))+'</small><button class="sm" style="color:var(--acc)" onclick="viewBill('+x.bill+')">View</button> '+(ADMIN?'<button class="sm" onclick="delBill('+x.bill+')">Delete</button>':'')+'</div></div>');
-    }else{
-      rows.push('<div class="row"><div>'+esc(shopName(x.shop))+'<small>'+esc(x.item||'Payment received')+'</small></div><div style="text-align:right">'+money(x.amount)+'<small>paid '+money(x.paid)+'</small>'+(ADMIN?'<button class="sm" onclick="del(\'sales\',\''+x.id+'\')">Delete</button>':'')+'</div></div>');
-    }
-  });
-  return h+'<h3>Entries on '+date+'</h3><div class="card">'+(rows.length?rows.join(''):'<small>Nothing today.</small>')+'</div>';
-}
-function addLine(){
-  remember();
-  var it=v('it'),q=+v('q')||0,r=+v('r')||0;
-  if(!it||!q||!r){alert('Choose item and enter quantity and rate.');return}
-  var si=stockList().find(function(k){return k.key===ikey(it)});
-  if(si&&q+cartQty(si.key)>si.left&&!confirm('Only '+si.left+' in stock. Continue?'))return;
-  cart.push({item:it,qty:q,rate:r});render();
-}
-function rmLine(i){remember();cart.splice(i,1);render()}
-function saveBill(){
-  remember();
-  var shop=v('sh'),paid=+v('pd')||0;
-  if(!shop){alert('Choose a shop.');return}
-  if(!cart.length){
-    if(!paid){alert('Add items to the bill, or enter an amount received.');return}
-    DB.add('sales',{id:uid(),date:date,shop:shop,item:'',qty:0,rate:0,amount:0,paid:paid,bill:0});
-    curPaid='';render();return;
-  }
-  var n=nextBill();
-  cart.forEach(function(l,i){DB.add('sales',{id:uid(),date:date,shop:shop,item:l.item,qty:l.qty,rate:l.rate,amount:l.qty*l.rate,paid:i===0?paid:0,bill:n})});
-  cart=[];curPaid='';openBill=n;render();
-}
-function billData(n){
-  var L=S.sales.filter(function(x){return x.bill===n});if(!L.length)return null;
-  var sh=S.shops.find(function(s){return s.id===L[0].shop})||{name:'(deleted)',mobile:''};
-  return {no:n,date:L[0].date,shop:sh,lines:L,total:sum(L,'amount'),paid:sum(L,'paid'),bal:bal(L[0].shop)};
-}
-function billText(b){
-  var t='*Frutberry*\nBill #'+b.no+'  '+b.date+'\nShop: '+b.shop.name+(b.shop.place?', '+b.shop.place:'')+'\n\n';
-  b.lines.forEach(function(l){t+=l.item+' '+l.qty+' x '+l.rate+' = '+money(l.amount)+'\n'});
-  t+='\nTotal: '+money(b.total)+'\nPaid: '+money(b.paid)+'\nDue on this bill: '+money(b.total-b.paid)+'\nShop balance: '+(b.bal>0?money(b.bal)+' due':b.bal<0?money(-b.bal)+' advance':'Nil')+'\nThank you!';
-  return t;
-}
-function billCard(){
-  if(!openBill)return '';var b=billData(openBill);if(!b)return '';
-  return '<div class="card" id="bill"><b>🍓 Frutberry — Bill #'+b.no+'</b><small style="color:var(--mute);display:block">'+b.date+' · '+esc(b.shop.name)+(b.shop.place?', '+esc(b.shop.place):'')+'</small>'+
-   b.lines.map(function(l){return '<div class="row"><div>'+esc(l.item)+'<small>'+l.qty+' × '+l.rate+'</small></div><div>'+money(l.amount)+'</div></div>'}).join('')+
-   '<div class="tot">Total: '+money(b.total)+'</div><div>Paid: '+money(b.paid)+' · Due on bill: '+money(b.total-b.paid)+'</div><div>Shop balance: '+balTxt(b.bal)+'</div>'+
-   '<div class="grid no-print"><button onclick="shareBill()">WhatsApp</button><button onclick="window.print()">Print / PDF</button></div>'+
-   '<button class="no-print" style="background:transparent;color:var(--mute);border:1px solid var(--line)" onclick="openBill=0;render()">Close</button></div>';
-}
-function shareBill(){var b=billData(openBill);if(!b)return;var d=String(b.shop.mobile||'').replace(/\D/g,'');if(d.length===10)d='91'+d;window.open('https://wa.me/'+d+'?text='+encodeURIComponent(billText(b)),'_blank')}
-function viewBill(n){openBill=n;render();window.scrollTo(0,0)}
-function delBill(n){if(!ADMIN){alert('Only admin can delete.');return}if(!confirm('Delete whole bill #'+n+'?'))return;S.sales.filter(function(x){return x.bill===n}).forEach(function(x){DB.del('sales',x.id)});if(openBill===n)openBill=0}
-function buys(){
-  var h=dateBox()+'<div class="card"><label>Item purchased (finished juice)</label><input id="bi" list="il" placeholder="e.g. Orange juice 1L"><datalist id="il">'+stockList().map(function(o){return '<option value="'+esc(o.name)+'">'}).join('')+'</datalist>'+
-   (ADMIN?'<label>Low stock alert at (optional)</label><input id="bm" type="number" inputmode="decimal" placeholder="default 5">':'')+
-   '<label>Supplier (optional)</label><input id="bs">'+
-   '<div class="grid"><div><label>Quantity</label><input id="bq" type="number" inputmode="decimal"></div><div><label>Rate</label><input id="br" type="number" inputmode="decimal"></div></div>'+
-   '<button onclick="addBuy()">Save purchase</button></div>';
-  var d=S.buys.filter(function(x){return x.date===date});
-  h+='<h3>Purchases on '+date+'</h3><div class="card">'+(d.length?d.map(function(x){return '<div class="row"><div>'+esc(x.item)+'<small>'+esc(x.supplier)+' '+x.qty+' × '+x.rate+'</small></div><div style="text-align:right">'+money(x.amount)+'<br>'+(ADMIN?'<button class="sm" onclick="del(\'buys\',\''+x.id+'\')">Delete</button>':'')+'</div></div>'}).join('')+'<div class="tot">Total: '+money(sum(d,'amount'))+'</div>':'<small>Nothing today.</small>')+'</div>';
-  return h;
-}
-function addBuy(){
-  var q=+v('bq')||0,r=+v('br')||0;
-  if(!v('bi').trim()||!q*r){alert('Enter item, quantity and rate.');return}
-  var nm=v('bi').trim(),ex=stockList().find(function(k){return k.key===ikey(nm)});if(ex)nm=ex.name;
-  if(document.getElementById('bm')&&v('bm')!=='')DB.add('items',{id:ikey(nm),name:nm,min:+v('bm')||0});
-  DB.add('buys',{id:uid(),date:date,item:nm,supplier:v('bs').trim(),qty:q,rate:r,amount:q*r});
-}
-
-function shops(){
-  var h='<div class="card"><label>Shop name</label><input id="sn"><label>Shop area</label><input id="sp" list="al" placeholder="Type a new area or choose one"><datalist id="al">'+areas().map(function(a){return '<option value="'+esc(a)+'">'}).join('')+'</datalist><label>Mobile number</label><input id="sm" type="tel" inputmode="tel"><button onclick="addShop()">Add shop</button></div><div class="card">';
-  h+=S.shops.length?S.shops.map(function(s){return '<div class="row"><div>'+esc(s.name)+(s.place?' · '+esc(s.place):'')+'<small><a class="tel" href="tel:'+esc(s.mobile)+'">'+esc(s.mobile)+'</a></small></div><div style="text-align:right">'+balTxt(bal(s.id))+'<br>'+(ADMIN?'<button class="sm" style="color:var(--acc)" onclick="editShop(\''+s.id+'\')">Edit</button> <button class="sm" onclick="delShop(\''+s.id+'\')">Delete</button>':'')+'</div></div>'}).join(''):'<small>No shops yet.</small>';
-  return h+'</div><small style="color:var(--mute)">Data syncs live across all logged-in devices.</small>';
-}
-function addShop(){
-  if(!v('sn').trim()){alert('Enter shop name.');return}
-  DB.add('shops',{id:uid(),name:v('sn').trim(),place:v('sp').trim(),mobile:v('sm').trim()});
-}
-function delShop(id){
-  if(!ADMIN){alert('Only admin can delete.');return}
-  if(S.sales.some(function(x){return x.shop===id})){alert('This shop has entries, so it cannot be deleted.');return}
-  DB.del('shops',id);
-}
-function editShop(id){
-  if(!ADMIN){alert('Only admin can edit.');return}
-  var sh=S.shops.find(function(x){return x.id===id});if(!sh)return;
-  var n=prompt('Shop / client name:',sh.name);if(n===null||!n.trim())return;
-  var pl=prompt('Shop area:',sh.place||'');if(pl===null)return;
-  var m=prompt('Mobile number:',sh.mobile||'');if(m===null)return;
-  DB.add('shops',{id:id,name:n.trim(),place:pl.trim(),mobile:m.trim()});
-}
-function del(k,id){if(!ADMIN){alert('Only admin can delete.');return}if(!confirm('Delete this entry?'))return;DB.del(k,id)}
-
-var rf=today().slice(0,8)+'01',rt=today();
-function setR(k,val){if(k==='f')rf=val||rf;else rt=val||rt;render()}
-function inR(x){return x.date>=rf&&x.date<=rt}
-function report(){
-  var ds=S.sales.filter(inR),db=S.buys.filter(inR);
-  var h='<div class="grid"><div><label>From</label><input type="date" value="'+rf+'" onchange="setR(\'f\',this.value)"></div><div><label>To</label><input type="date" value="'+rt+'" onchange="setR(\'t\',this.value)"></div></div>'+
-   '<div class="grid" style="margin-top:10px"><div class="card stat"><small>Sales</small><b>'+money(sum(ds,'amount'))+'</b></div><div class="card stat"><small>Received</small><b class="green">'+money(sum(ds,'paid'))+'</b></div><div class="card stat"><small>Purchases</small><b>'+money(sum(db,'amount'))+'</b></div><div class="card stat"><small>Sales minus purchases</small><b>'+money(sum(ds,'amount')-sum(db,'amount'))+'</b></div></div>'+
-   '<h3>Shops in this period</h3><div class="card">';
-  h+=S.shops.length?S.shops.map(function(sh){var a=ds.filter(function(x){return x.shop===sh.id});return '<div class="row"><div>'+esc(sh.name)+'<small>Sales '+money(sum(a,'amount'))+' · Received '+money(sum(a,'paid'))+'</small></div><div style="text-align:right"><small>Balance now</small>'+balTxt(bal(sh.id))+'</div></div>'}).join(''):'<small>No shops.</small>';
-  return h+'</div>'+(ADMIN?'<h3>Export to Excel (CSV)</h3><div class="card"><button style="margin-top:0" onclick="exp(\'s\')">Sales</button><button onclick="exp(\'b\')">Purchases</button><button onclick="exp(\'h\')">Shop balances</button></div>':'');
-}
-function exp(t){
-  var r;
-  if(t==='s'){r=[['Bill','Date','Shop','Place','Mobile','Item','Qty','Rate','Amount','Received']].concat(S.sales.filter(inR).sort(function(a,b){return a.date<b.date?-1:1}).map(function(x){var sh=S.shops.find(function(q){return q.id===x.shop})||{};return [x.bill||'',x.date,sh.name||'',sh.place||'',sh.mobile||'',x.item||'Payment received',x.qty,x.rate,x.amount,x.paid]}))}
-  else if(t==='b'){r=[['Date','Item','Supplier','Qty','Rate','Amount']].concat(S.buys.filter(inR).map(function(x){return [x.date,x.item,x.supplier,x.qty,x.rate,x.amount]}))}
-  else{r=[['Shop','Place','Mobile','Total sales','Total received','Balance (positive = shop owes)']].concat(S.shops.map(function(sh){var a=S.sales.filter(function(x){return x.shop===sh.id});return [sh.name,sh.place||'',sh.mobile,sum(a,'amount'),sum(a,'paid'),bal(sh.id)]}))}
-  var c='\ufeff'+r.map(function(row){return row.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
-  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));
-  a.download='frutberry-'+({s:'sales',b:'purchases',h:'balances'}[t])+'-'+rf+'-to-'+rt+'.csv';
-  document.body.appendChild(a);a.click();a.remove();
-}
-render();
-</script>
-<div id="login"><div class="card"><h3 style="margin-top:0">🍓 Frutberry login</h3><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><button onclick="doLogin()">Login</button><div id="err"></div></div></div>
+<header>🍓 Frutberry B2B <button id="logoutBtn" onclick="logout()" style="display:none">Logout</button></header>
+<main id="app"><div class="card">Loading…</div></main><nav id="nav" style="display:none"></nav>
+<div id="login"><div class="card"><h2>Frutberry B2B Login</h2><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Login</button><p id="loginError" class="muted"></p></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,updateDoc,addDoc,query,orderBy,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ===== FIREBASE CONFIG =====
+// Keep the existing Frutberry Firebase project. Replace these values only if using another project.
 const firebaseConfig={
-  apiKey:"AIzaSyAv8e_c7vXtUpajJQ2vLM9Oq8LEe1TJWW0",
-  authDomain:"frutberry-925b0.firebaseapp.com",
-  projectId:"frutberry-925b0",
-  storageBucket:"frutberry-925b0.firebasestorage.app",
-  messagingSenderId:"723247584531",
-  appId:"1:723247584531:web:4c1d898d629ff6642db6e6"
+ apiKey:"AIzaSyAv8e_c7vXtUpajJQ2vLM9Oq8LEe1TJWW0",
+ authDomain:"frutberry-925b0.firebaseapp.com",
+ projectId:"frutberry-925b0",
+ storageBucket:"frutberry-925b0.firebasestorage.app",
+ messagingSenderId:"723247584531",
+ appId:"1:723247584531:web:4c1d898d629ff6642db6e6"
 };
-// ===== END CONFIG =====
-
-const app=initializeApp(firebaseConfig);
-const db=initializeFirestore(app,{localCache:persistentLocalCache()});
-const auth=getAuth(app);
-let unsubs=[],pending=false;
-
-window.DB={
-  add:(k,o)=>setDoc(doc(db,k,o.id),o).catch(e=>{alert('Save failed: '+e.message);throw e}),
-  update:(k,id,o)=>setDoc(doc(db,k,id),o,{merge:true}).catch(e=>{alert('Update failed: '+e.message);throw e}),
-  del:(k,id)=>deleteDoc(doc(db,k,id)).catch(e=>alert('Delete failed: '+e.message))
-};
-window.doLogin=()=>{
-  const err=document.getElementById('err');err.textContent='';
-  if(firebaseConfig.apiKey.indexOf('PASTE_')===0){err.textContent='apiKey is not set in index.html yet.';return}
-  const msgs={'auth/invalid-credential':'Wrong email or password.','auth/invalid-email':'Enter a valid email.','auth/user-not-found':'No such user in Firebase.','auth/wrong-password':'Wrong password.','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'apiKey in index.html is wrong.','auth/invalid-api-key':'apiKey in index.html is wrong.','auth/operation-not-allowed':'Enable Email/Password in Firebase Authentication.','auth/unauthorized-domain':'Add this domain in Firebase Authorized domains.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many attempts. Try later.'};
-  signInWithEmailAndPassword(auth,document.getElementById('em').value.trim(),document.getElementById('pw').value)
-    .catch(e=>{err.textContent=(msgs[e.code]||'Login failed')+' ['+e.code+']'});
-};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"₹"+(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+let user=null,role="staff",tab="dashboard",unsubs=[],data={customers:[],orders:[],dispatches:[],payments:[]};
+let customerFilter="",orderFilter="all";
+const isAdmin=()=>role==="admin";
+const col=k=>collection(db,k);
+async function add(k,obj){return addDoc(col(k),{...obj,createdAt:serverTimestamp(),createdBy:user.uid,createdByEmail:user.email})}
+async function patch(k,id,obj){return updateDoc(doc(db,k,id),{...obj,updatedAt:serverTimestamp(),updatedBy:user.uid})}
+function toast(msg){alert(msg)}
+window.login=()=>signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value).catch(e=>$("loginError").textContent=e.message);
 window.logout=()=>signOut(auth);
+function moneyInput(id){return Number($(id)?.value||0)}
+function customerName(id){return data.customers.find(x=>x.id===id)?.name||"Unknown customer"}
+function approvedPayments(orderId){return data.payments.filter(p=>p.orderId===orderId&&p.status==="approved").reduce((s,p)=>s+Number(p.amount||0),0)}
+function orderTotal(o){return Number(o.total||0)}
+function orderBalance(o){return Math.max(0,orderTotal(o)-approvedPayments(o.id))}
+function outstanding(){return data.orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+orderBalance(o),0)}
+function status(s){return `<span class="tag ${esc(s)}">${esc((s||"").replaceAll("_"," ").toUpperCase())}</span>`}
+function nav(){let items=[["dashboard","Overview"],["customers","Customers"],["orders","Orders"],["dispatch","Dispatch"],["payments","Payments"],["reports","Reports"]];$("nav").innerHTML=items.map(([k,n])=>`<button class="${tab===k?"active":""}" onclick="go('${k}')">${n}</button>`).join("");$("nav").style.display="flex"}
+window.go=k=>{tab=k;render()};
+function render(){if(!user)return;nav();({dashboard,customers,orders,dispatch,payments,reports}[tab]||dashboard)();}
 
-function refresh(){
-  const a=document.activeElement;
-  if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&a.type!=='date'){pending=true;return}
-  render();
+function dashboard(){
+ const pending=data.payments.filter(p=>p.status==="pending").length;
+ const todayOrders=data.orders.filter(o=>o.orderDate===today());
+ $("app").innerHTML=`<h2>B2B Overview</h2><div class="grid">
+ <div class="card stat"><small>Active B2B customers</small><b>${data.customers.filter(c=>c.active!==false).length}</b></div>
+ <div class="card stat"><small>Orders today</small><b>${todayOrders.length}</b></div>
+ <div class="card stat"><small>Outstanding balance</small><b class="money">${money(outstanding())}</b></div>
+ <div class="card stat"><small>Payments awaiting approval</small><b>${pending}</b></div></div>
+ <div class="two"><section class="card"><h3>Recent orders</h3>${data.orders.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).slice(0,6).map(o=>`<div class="row"><div><b>${esc(o.orderNo||o.id.slice(-6))}</b><small>${esc(customerName(o.customerId))} · ${esc(o.orderDate||"")}</small></div><div class="right">${money(o.total)}<small>${status(o.status)}</small></div></div>`).join("")||'<div class="empty">No B2B orders yet.</div>'}</section>
+ <section class="card"><h3>Payments pending approval</h3>${data.payments.filter(p=>p.status==="pending").slice(0,6).map(p=>`<div class="row"><div>${esc(customerName(p.customerId))}<small>${esc(p.paymentDate||"")} · ${esc(p.mode||"")}</small></div><b>${money(p.amount)}</b></div>`).join("")||'<div class="empty">No pending payments.</div>'}</section></div>`;
 }
-document.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT')render()},200)}});
-
-onAuthStateChanged(auth,user=>{
-  unsubs.forEach(u=>u());unsubs=[];
-  window.ADMIN=!!user&&(user.email||'').toLowerCase()==='admin@frutberry.com';
-  document.getElementById('login').style.display=user?'none':'block';
-  document.getElementById('lo').style.display=user?'inline-block':'none';
-  if(!user){S={shops:[],sales:[],buys:[],items:[],orders:[],payments:[]};render();return}
-  ['shops','sales','buys','items','orders','payments'].forEach(k=>{
-    unsubs.push(onSnapshot(collection(db,k),snap=>{S[k]=snap.docs.map(d=>d.data());refresh()},e=>alert('Sync error: '+e.message)));
-  });
+function customers(){
+ $("app").innerHTML=`<h2>B2B Customers</h2><div class="card"><h3>Add customer</h3><div class="grid"><div><label>Business / customer name *</label><input id="cName"></div><div><label>Customer type</label><select id="cType"><option>Distributor</option><option>Wholesaler</option><option>Retailer</option><option>Institution</option><option>Other</option></select></div><div><label>Contact person</label><input id="cPerson"></div><div><label>Mobile</label><input id="cMobile" inputmode="tel"></div><div><label>Email</label><input id="cEmail" type="email"></div><div><label>GSTIN</label><input id="cGstin"></div><div><label>Address / area</label><input id="cAddress"></div><div><label>Credit limit (₹)</label><input id="cLimit" type="number" min="0"></div></div><button onclick="addCustomer()">Save customer</button></div>
+ <div class="card"><input placeholder="Search customer…" oninput="customerFilter=this.value.toLowerCase();customerList()"><div id="customerList"></div></div>`;customerList();
+}
+function customerList(){let el=$("customerList");if(!el)return;let a=data.customers.filter(c=>(c.name+" "+(c.mobile||"")+" "+(c.area||"")).toLowerCase().includes(customerFilter));el.innerHTML=a.map(c=>`<div class="row"><div><b>${esc(c.name)}</b><small>${esc(c.type||"")} · ${esc(c.mobile||"")} · ${esc(c.area||"")}</small><small>Outstanding: ${money(data.orders.filter(o=>o.customerId===c.id).reduce((s,o)=>s+orderBalance(o),0))}</small></div><div class="actions">${isAdmin()?`<button class="secondary" onclick="toggleCustomer('${c.id}',${c.active===false})">${c.active===false?"Activate":"Deactivate"}</button>`:""}</div></div>`).join("")||'<div class="empty">No customers found.</div>'}
+window.addCustomer=async()=>{let name=$("cName").value.trim();if(!name)return toast("Enter customer name.");await add("b2bCustomers",{name,type:$("cType").value,contactPerson:$("cPerson").value.trim(),mobile:$("cMobile").value.trim(),email:$("cEmail").value.trim(),gstin:$("cGstin").value.trim().toUpperCase(),area:$("cAddress").value.trim(),creditLimit:moneyInput("cLimit"),active:true});toast("Customer saved.");};
+window.toggleCustomer=async(id,active)=>{if(!isAdmin())return;await patch("b2bCustomers",id,{active});};
+function customerOptions(selected=""){return data.customers.filter(c=>c.active!==false).map(c=>`<option value="${c.id}" ${selected===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}
+function orders(){
+ $("app").innerHTML=`<h2>Order Management</h2><div class="card"><h3>Create B2B order</h3><div class="grid"><div><label>Customer *</label><select id="oCustomer"><option value="">Select customer</option>${customerOptions()}</select></div><div><label>Order date</label><input id="oDate" type="date" value="${today()}"></div><div><label>PO / reference no.</label><input id="oRef"></div><div><label>Required delivery date</label><input id="oDue" type="date"></div></div><h3>Order items</h3><div id="orderLines"><div class="grid line"><div><label>Product / SKU</label><input class="pName" placeholder="e.g. Frutberry Black Grape 250 ml"></div><div><label>Quantity (bottles)</label><input class="pQty" type="number" min="1"></div><div><label>Rate per bottle (₹)</label><input class="pRate" type="number" min="0" step=".01"></div></div></div><button class="secondary" onclick="addOrderLine()">+ Add item</button><p class="money">Order total: <span id="oTotal">₹0</span></p><label>Notes</label><textarea id="oNotes" rows="2"></textarea><button onclick="saveOrder()">Save order</button></div>
+ <div class="card"><div class="row"><h3>Orders</h3><select style="max-width:160px" onchange="orderFilter=this.value;orderList()"><option value="all">All statuses</option><option>pending</option><option>confirmed</option><option>processing</option><option>dispatched</option><option>delivered</option><option>cancelled</option></select></div><div id="orderList"></div></div>`;orderList();$("orderLines").addEventListener("input",calcOrder);
+}
+window.addOrderLine=()=>{let d=document.createElement("div");d.className="grid line";d.innerHTML='<div><label>Product / SKU</label><input class="pName"></div><div><label>Quantity (bottles)</label><input class="pQty" type="number" min="1"></div><div><label>Rate per bottle (₹)</label><input class="pRate" type="number" min="0" step=".01"></div>'; $("orderLines").appendChild(d);d.addEventListener("input",calcOrder)};
+function calcOrder(){let total=0;document.querySelectorAll(".line").forEach(l=>total+=(Number(l.querySelector(".pQty").value)||0)*(Number(l.querySelector(".pRate").value)||0));$("oTotal").textContent=money(total)}
+window.saveOrder=async()=>{let customerId=$("oCustomer").value;if(!customerId)return toast("Select a customer.");let lines=[...document.querySelectorAll(".line")].map(l=>({product:l.querySelector(".pName").value.trim(),qty:Number(l.querySelector(".pQty").value)||0,rate:Number(l.querySelector(".pRate").value)||0})).filter(x=>x.product&&x.qty>0);if(!lines.length)return toast("Add at least one valid product line.");let total=lines.reduce((s,x)=>s+x.qty*x.rate,0);let id="";let ref=await add("b2bOrders",{customerId,orderDate:$("oDate").value,requiredDate:$("oDue").value,poReference:$("oRef").value.trim(),lines,total,status:"pending",notes:$("oNotes").value.trim()});id=ref.id;await patch("b2bOrders",id,{orderNo:"FB-"+today().replaceAll("-","")+"-"+id.slice(-5).toUpperCase()});toast("B2B order saved.");};
+function orderList(){let el=$("orderList");if(!el)return;let a=data.orders.filter(o=>orderFilter==="all"||o.status===orderFilter).slice().sort((x,y)=>(y.orderDate||"").localeCompare(x.orderDate||""));el.innerHTML=a.map(o=>`<div class="row"><div><b>${esc(o.orderNo||o.id.slice(-6))} · ${esc(customerName(o.customerId))}</b><small>${esc(o.orderDate||"")} · ${o.lines?.length||0} item(s)</small><small>${money(o.total)} · Balance ${money(orderBalance(o))}</small><div class="actions">${isAdmin()?`<button class="secondary" onclick="setOrderStatus('${o.id}','confirmed')">Confirm</button>`:""}<button class="secondary" onclick="setOrderStatus('${o.id}','processing')">Processing</button><button class="secondary" onclick="setOrderStatus('${o.id}','cancelled')">Cancel</button></div></div><div class="right">${status(o.status)}<small>${esc(o.poReference||"")}</small></div></div>`).join("")||'<div class="empty">No orders found.</div>'}
+window.setOrderStatus=async(id,s)=>{if(s==="cancelled"&&!isAdmin())return toast("Only admin can cancel orders.");await patch("b2bOrders",id,{status:s});};
+function dispatch(){
+ $("app").innerHTML=`<h2>Dispatch Management</h2><div class="card"><h3>Record dispatch</h3><label>Order</label><select id="dOrder"><option value="">Select order</option>${data.orders.filter(o=>!["cancelled","delivered"].includes(o.status)).map(o=>`<option value="${o.id}">${esc(o.orderNo||o.id.slice(-6))} · ${esc(customerName(o.customerId))}</option>`).join("")}</select><div class="grid"><div><label>Dispatch date</label><input id="dDate" type="date" value="${today()}"></div><div><label>Invoice / challan no.</label><input id="dInvoice"></div><div><label>Vehicle / transporter</label><input id="dVehicle"></div><div><label>LR / tracking no.</label><input id="dTrack"></div></div><label>Dispatched quantity (bottles)</label><input id="dQty" type="number" min="0"><label>Notes</label><textarea id="dNotes" rows="2"></textarea><button onclick="saveDispatch()">Save dispatch</button></div><div class="card"><h3>Dispatch history</h3>${data.dispatches.slice().sort((a,b)=>(b.dispatchDate||"").localeCompare(a.dispatchDate||"")).map(d=>`<div class="row"><div><b>${esc(d.invoiceNo||"Dispatch")} · ${esc(customerName(d.customerId))}</b><small>${esc(d.dispatchDate||"")} · ${esc(d.vehicle||"")} · ${d.quantity||0} bottles</small><small>Order ${esc(d.orderNo||"")}</small></div>${status(d.status||"dispatched")}</div>`).join("")||'<div class="empty">No dispatch records.</div>'}</div>`;
+}
+window.saveDispatch=async()=>{let o=data.orders.find(x=>x.id===$("dOrder").value);if(!o)return toast("Select an order.");await add("b2bDispatches",{orderId:o.id,orderNo:o.orderNo||"",customerId:o.customerId,dispatchDate:$("dDate").value,invoiceNo:$("dInvoice").value.trim(),vehicle:$("dVehicle").value.trim(),trackingNo:$("dTrack").value.trim(),quantity:moneyInput("dQty"),notes:$("dNotes").value.trim(),status:"dispatched"});await patch("b2bOrders",o.id,{status:"dispatched"});toast("Dispatch saved.");};
+function payments(){
+ $("app").innerHTML=`<h2>Payment Management</h2><div class="card"><h3>Enter customer payment</h3><label>Customer</label><select id="payCustomer" onchange="paymentOrders()"><option value="">Select customer</option>${customerOptions()}</select><label>Order (optional for advance)</label><select id="payOrder"><option value="">Select customer first</option></select><div class="grid"><div><label>Payment date</label><input id="payDate" type="date" value="${today()}"></div><div><label>Amount (₹) *</label><input id="payAmount" type="number" min=".01" step=".01"></div><div><label>Payment mode</label><select id="payMode"><option>Bank transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option><option>Other</option></select></div><div><label>Transaction / UTR reference</label><input id="payRef"></div></div><label>Notes</label><textarea id="payNotes" rows="2"></textarea><button onclick="savePayment()">Submit payment for approval</button></div>
+ <div class="card"><h3>Payment records</h3>${data.payments.slice().sort((a,b)=>(b.paymentDate||"").localeCompare(a.paymentDate||"")).map(p=>`<div class="row"><div><b>${esc(customerName(p.customerId))} · ${money(p.amount)}</b><small>${esc(p.paymentDate||"")} · ${esc(p.mode||"")} · ${esc(p.reference||"")}</small><small>${esc(p.notes||"")}</small>${p.status==="pending"&&isAdmin()?`<div class="actions"><button onclick="approvePayment('${p.id}')">Approve</button><button class="danger" onclick="rejectPayment('${p.id}')">Reject</button></div>`:""}</div><div class="right">${status(p.status)}<small>${esc(p.orderNo||"Advance")}</small></div></div>`).join("")||'<div class="empty">No payments recorded.</div>'}</div>`;
+}
+window.paymentOrders=()=>{let c=$("payCustomer").value;$("payOrder").innerHTML='<option value="">Advance / unallocated</option>'+data.orders.filter(o=>o.customerId===c&&o.status!=="cancelled").map(o=>`<option value="${o.id}">${esc(o.orderNo||o.id.slice(-6))} · Balance ${money(orderBalance(o))}</option>`).join("")};
+window.savePayment=async()=>{let customerId=$("payCustomer").value,amount=moneyInput("payAmount");if(!customerId||amount<=0)return toast("Select customer and enter a valid amount.");let orderId=$("payOrder").value;let o=data.orders.find(x=>x.id===orderId);await add("b2bPayments",{customerId,orderId:orderId||"",orderNo:o?.orderNo||"",paymentDate:$("payDate").value,amount,mode:$("payMode").value,reference:$("payRef").value.trim(),notes:$("payNotes").value.trim(),status:"pending"});toast("Payment submitted. Balance changes only after admin approval.");};
+window.approvePayment=async(id)=>{if(!isAdmin())return toast("Admin approval required.");await patch("b2bPayments",id,{status:"approved",approvedBy:user.uid,approvedByEmail:user.email,approvedAt:serverTimestamp()});};
+window.rejectPayment=async(id)=>{if(!isAdmin())return toast("Admin approval required.");await patch("b2bPayments",id,{status:"rejected",approvedBy:user.uid,approvedByEmail:user.email,approvedAt:serverTimestamp()});};
+function reports(){
+ let approved=data.payments.filter(p=>p.status==="approved"),pending=data.payments.filter(p=>p.status==="pending");
+ $("app").innerHTML=`<h2>B2B Reports</h2><div class="grid"><div class="card stat"><small>Order value</small><b>${money(data.orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+orderTotal(o),0))}</b></div><div class="card stat"><small>Approved collections</small><b>${money(approved.reduce((s,p)=>s+Number(p.amount||0),0))}</b></div><div class="card stat"><small>Pending approvals</small><b>${money(pending.reduce((s,p)=>s+Number(p.amount||0),0))}</b></div><div class="card stat"><small>Outstanding</small><b>${money(outstanding())}</b></div></div>
+ <div class="card"><h3>Customer outstanding</h3><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Orders</th><th>Outstanding</th></tr></thead><tbody>${data.customers.map(c=>{let os=data.orders.filter(o=>o.customerId===c.id&&o.status!=="cancelled");return `<tr><td>${esc(c.name)}</td><td>${os.length}</td><td>${money(os.reduce((s,o)=>s+orderBalance(o),0))}</td></tr>`}).join("")}</tbody></table></div></div>
+ <div class="card"><h3>Order ledger</h3><div class="tablewrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody>${data.orders.map(o=>`<tr><td>${esc(o.orderNo||o.id.slice(-6))}</td><td>${esc(customerName(o.customerId))}</td><td>${money(o.total)}</td><td>${money(approvedPayments(o.id))}</td><td>${money(orderBalance(o))}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function subscribe(){
+ unsubs.forEach(u=>u());unsubs=[];
+ [["customers","b2bCustomers"],["orders","b2bOrders"],["dispatches","b2bDispatches"],["payments","b2bPayments"]].forEach(([key,collectionName])=>{
+  unsubs.push(onSnapshot(col(collectionName),snap=>{data[key]=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast("Firestore sync error: "+e.message)));
+ });
+}
+onAuthStateChanged(auth,async u=>{
+ unsubs.forEach(f=>f());unsubs=[];user=u;
+ $("login").style.display=u?"none":"block";$("logoutBtn").style.display=u?"inline-block":"none";
+ if(!u){$("nav").style.display="none";$("app").innerHTML="";return;}
+ // Role is read from users/{uid}; create this document for each staff/admin account.
+ const stop=onSnapshot(doc(db,"users",u.uid),snap=>{
+  if(!snap.exists()){role="staff";$("app").innerHTML='<div class="card"><h2>Account not configured</h2><p>Ask the Frutberry administrator to create your users/'+esc(u.uid)+' document and assign role: admin or staff.</p></div>';return;}
+  role=snap.data().role==="admin"?"admin":"staff";subscribe();
+ });unsubs.push(stop);
 });
 </script>
-<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
-</body>
-</html>
+</body></html>
