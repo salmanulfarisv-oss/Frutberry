@@ -37,14 +37,14 @@ a.tel{color:var(--acc)}
 .tot{font-weight:700;margin-top:8px}
 #login{position:fixed;inset:0;background:var(--bg);z-index:9;padding:60px 20px;display:block}#login .card{max-width:360px;margin:auto}#err{color:var(--red);font-size:13px;margin-top:8px}
 @media print{header,nav,.no-print,main>*:not(#bill){display:none!important}#bill{border:0}body{background:#fff;color:#000}}
-</style>
+.status{display:inline-block;padding:3px 7px;border-radius:20px;background:var(--bg);border:1px solid var(--line);font-size:11px;color:var(--acc)}#app select{max-width:100%}\n</style>
 </head>
 <body>
 <header style="display:flex;justify-content:space-between;align-items:center">🍓 Frutberry<button id="lo" class="sm" style="display:none;color:var(--mute)" onclick="logout()">Logout</button></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
-var ADMIN=false;var S={shops:[],sales:[],buys:[],items:[]},tab='home',date=today(),open=null;
+var ADMIN=false;var S={shops:[],sales:[],buys:[],items:[],orders:[],payments:[]},tab='home',date=today(),open=null;
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function save(){}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
@@ -86,23 +86,130 @@ function go(t){tab=t;open=null;render()}
 function setDate(d){date=d||today();render()}
 function dateBox(){return '<label>Date</label><input type="date" value="'+date+'" onchange="setDate(this.value)">'}
 
+
+// ===== B2B ORDER MANAGEMENT (new collections; existing sales ledger is retained) =====
+var b2bCart=[];
+function b2bOrders(){
+  var customers=S.shops.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  var stock=stockList();
+  var h='<h3>Create B2B order</h3><div class="card">'+
+    '<label>Distributor / B2B customer</label><select id="b2bShop"><option value="">Choose customer</option>'+
+    customers.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+(c.place?' — '+esc(c.place):'')+'</option>'}).join('')+'</select>'+
+    '<div class="grid"><div><label>Order date</label><input id="b2bDate" type="date" value="'+date+'"></div><div><label>Required delivery date</label><input id="b2bDelivery" type="date"></div></div>'+
+    '<label>Product / item</label><select id="b2bItem"><option value="">Choose item from stock</option>'+
+    stock.map(function(x){return '<option value="'+esc(x.name)+'">'+esc(x.name)+' · available '+x.left+'</option>'}).join('')+'</select>'+
+    '<div class="grid"><div><label>Quantity (bottles)</label><input id="b2bQty" type="number" min="1" step="1" inputmode="numeric"></div><div><label>B2B unit rate (₹)</label><input id="b2bRate" type="number" min="0" step=".01" inputmode="decimal"></div></div>'+
+    '<button onclick="b2bAddLine()">Add item to order</button>'+
+    '<div id="b2bCartBox">'+b2bCartHtml()+'</div>'+
+    '<label>Order notes</label><input id="b2bNotes" placeholder="Delivery instructions / remarks">'+
+    '<button onclick="b2bSaveOrder()">Save B2B order</button></div>';
+  var list=S.orders.slice().sort(function(a,b){return String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||''))});
+  h+='<h3>B2B order register</h3><div class="card">'+(list.length?list.map(function(o){
+    var c=S.shops.find(function(x){return x.id===o.shop})||{};
+    var status=o.status||'Pending';
+    return '<div class="row" style="align-items:flex-start"><div style="flex:1"><b>'+esc(o.orderNo||o.id)+'</b> · '+esc(c.name||'(customer)')+
+      '<small>'+esc(o.date||'')+(o.deliveryDate?' · Delivery: '+esc(o.deliveryDate):'')+' · '+(o.lines||[]).map(function(l){return esc(l.item)+' × '+l.qty}).join(', ')+'</small>'+
+      '<small>Total '+money(o.total||0)+' · Received '+money(o.received||0)+' · Balance '+money(Math.max(0,(o.total||0)-(o.received||0)))+'</small>'+
+      '<small>Payment: '+esc(o.paymentStatus||((o.received||0)>=(o.total||0)?'Paid':(o.received||0)>0?'Part-paid':'Unpaid'))+'</small></div>'+
+      '<div style="min-width:122px;text-align:right"><span class="status">'+esc(status)+'</span><label>Update status</label><select onchange="b2bSetStatus(\''+o.id+'\',this.value)">'+
+      ['Pending','Confirmed','Processing','Dispatched','Delivered','Cancelled'].map(function(st){return '<option '+(st===status?'selected':'')+'>'+st+'</option>'}).join('')+
+      '</select><button class="sm" style="color:var(--acc);margin-top:7px" onclick="b2bPay(\''+o.id+'\')">Add payment</button></div></div>';
+  }).join(''):'<small>No B2B orders yet.</small>')+'</div>';
+  return h;
+}
+function b2bCartHtml(){
+  if(!b2bCart.length)return '<small style="color:var(--mute)">No items added yet.</small>';
+  return b2bCart.map(function(l,i){return '<div class="row"><div>'+esc(l.item)+'<small>'+l.qty+' × '+money(l.rate)+'</small></div><div>'+money(l.qty*l.rate)+' <button class="sm" onclick="b2bRemoveLine('+i+')">Remove</button></div></div>'}).join('')+
+    '<div class="tot">Order total: '+money(b2bCart.reduce(function(a,l){return a+l.qty*l.rate},0))+'</div>';
+}
+function b2bAddLine(){
+  var item=v('b2bItem'),qty=Number(v('b2bQty')),rate=Number(v('b2bRate'));
+  if(!item||!Number.isFinite(qty)||qty<=0||!Number.isFinite(rate)||rate<0){alert('Choose a product and enter valid quantity and B2B rate.');return}
+  b2bCart.push({item:item,qty:qty,rate:rate});
+  render();
+}
+function b2bRemoveLine(i){b2bCart.splice(i,1);render()}
+async function b2bSaveOrder(){
+  var shop=document.getElementById('b2bShop')?.value;
+  if(!shop){alert('Choose a B2B customer.');return}
+  if(!b2bCart.length){alert('Add at least one product.');return}
+  var total=b2bCart.reduce(function(a,l){return a+l.qty*l.rate},0);
+  var id=uid(),orderNo='B2B-'+String(Date.now()).slice(-8);
+  var o={id:id,orderNo:orderNo,shop:shop,date:v('b2bDate')||date,deliveryDate:v('b2bDelivery'),lines:b2bCart.map(function(x){return Object.assign({},x)}),total:total,received:0,paymentStatus:'Unpaid',status:'Pending',notes:v('b2bNotes').trim(),ledgerPosted:false,createdAt:new Date().toISOString()};
+  try{await DB.add('orders',o);b2bCart=[];alert('B2B order '+orderNo+' saved.');}
+  catch(e){alert('Could not save B2B order: '+e.message)}
+}
+async function b2bSetStatus(id,status){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  if(status==='Cancelled'&&o.ledgerPosted){alert('This order is already posted to the sales ledger. Please contact admin before cancelling.');render();return}
+  try{
+    if((status==='Dispatched'||status==='Delivered')&&!o.ledgerPosted){
+      var bill=nextBill();
+      for(var i=0;i<o.lines.length;i++){
+        var l=o.lines[i];
+        await DB.add('sales',{id:uid(),date:o.date,shop:o.shop,item:l.item,qty:l.qty,rate:l.rate,amount:l.qty*l.rate,paid:0,bill:bill,orderId:o.id});
+      }
+      await DB.add('orders',Object.assign({},o,{status:status,ledgerPosted:true,ledgerBill:bill,dispatchedAt:new Date().toISOString()}));
+      alert('Order posted to existing sales ledger as Bill #'+bill+'. Stock and customer balance now include this order.');
+    }else{
+      await DB.add('orders',Object.assign({},o,{status:status,updatedAt:new Date().toISOString()}));
+    }
+  }catch(e){alert('Status update failed: '+e.message)}
+}
+async function b2bPay(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  var due=Math.max(0,(Number(o.total)||0)-(Number(o.received)||0));
+  var raw=prompt('Payment received for '+o.orderNo+'\\nCurrent order balance: '+money(due)+'\\nEnter amount received (₹):','');
+  if(raw===null)return;
+  var amount=Number(raw);
+  if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid payment amount.');return}
+  if(amount>due+0.0001){alert('Payment cannot exceed this order balance.');return}
+  var method=prompt('Payment method (Cash / UPI / Bank transfer / Cheque):','UPI')||'Not specified';
+  var note=prompt('Reference / remarks (optional):','')||'';
+  var paymentId=uid(),newReceived=(Number(o.received)||0)+amount;
+  try{
+    await DB.add('payments',{id:paymentId,orderId:o.id,orderNo:o.orderNo,shop:o.shop,date:today(),amount:amount,method:method,note:note,createdAt:new Date().toISOString()});
+    // Preserve the existing shop-ledger balance formula: payment is a zero-value sales row with paid amount.
+    await DB.add('sales',{id:uid(),date:today(),shop:o.shop,item:'Payment received · '+o.orderNo,qty:0,rate:0,amount:0,paid:amount,bill:0,orderId:o.id});
+    await DB.add('orders',Object.assign({},o,{received:newReceived,paymentStatus:newReceived>=Number(o.total)?'Paid':'Part-paid',updatedAt:new Date().toISOString()}));
+    alert('Payment saved. Order balance: '+money(Math.max(0,Number(o.total)-newReceived)));
+  }catch(e){alert('Payment save failed: '+e.message)}
+}
+
+
+function expB2B(){
+  var rows=[['Order No','Order Date','Delivery Date','Customer','Area','Items','Total','Received','Balance','Order Status','Payment Status']];
+  S.orders.forEach(function(o){var sh=S.shops.find(function(x){return x.id===o.shop})||{};rows.push([o.orderNo||o.id,o.date,o.deliveryDate||'',sh.name||'',sh.place||'',(o.lines||[]).map(function(l){return l.item+' x '+l.qty+' @ '+l.rate}).join('; '),o.total,o.received,Math.max(0,(o.total||0)-(o.received||0)),o.status,o.paymentStatus])});
+  downloadCSV(rows,'frutberry-b2b-orders.csv');
+}
+function expPayments(){
+  var rows=[['Date','Order No','Customer','Amount','Method','Reference']];
+  S.payments.forEach(function(p){var sh=S.shops.find(function(x){return x.id===p.shop})||{};rows.push([p.date,p.orderNo,sh.name||'',p.amount,p.method,p.note||''])});
+  downloadCSV(rows,'frutberry-b2b-payments.csv');
+}
+function downloadCSV(rows,name){
+  var c='\\ufeff'+rows.map(function(row){return row.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(',')}).join('\\r\\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+
 function render(){
-  var tabs=[['home','Summary'],['sales','Sales'],['buys','Purchase'],['rep','Report'],['shops','Shops']];
+  var tabs=[['home','Summary'],['orders','B2B Orders'],['sales','Sales'],['buys','Purchase'],['rep','Report'],['shops','B2B Customers']];
   document.getElementById('nav').innerHTML=tabs.map(function(t){return '<a href="#" class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\');return false">'+t[1]+'</a>'}).join('');
-  var h={home:home,sales:sales,buys:buys,rep:report,shops:shops}[tab]();
+  var h={home:home,orders:b2bOrders,sales:sales,buys:buys,rep:report,shops:shops}[tab]();
   document.getElementById('app').innerHTML=h;
 }
 
 function home(){
   if(open)return ledger(open);
   var ds=S.sales.filter(function(x){return x.date===date}),db=S.buys.filter(function(x){return x.date===date});
-  var out=S.shops.reduce(function(a,s){var b=bal(s.id);return a+(b>0?b:0)},0);
+  var out=S.shops.reduce(function(a,s){var b=bal(s.id);return a+(b>0?b:0)},0);var pendingB2B=S.orders.filter(function(o){return ['Pending','Confirmed','Processing'].indexOf(o.status||'Pending')>=0}).length;
   var h=dateBox()+'<div class="grid" style="margin-top:10px">'+
    '<div class="card stat"><small>Sales</small><b>'+money(sum(ds,'amount'))+'</b></div>'+
    '<div class="card stat"><small>Received</small><b class="green">'+money(sum(ds,'paid'))+'</b></div>'+
    '<div class="card stat"><small>Purchases</small><b>'+money(sum(db,'amount'))+'</b></div>'+
-   '<div class="card stat"><small>Total to collect</small><b class="red">'+money(out)+'</b></div></div>'+
-   stockBlock()+'<h3>Shop balances (credit / debit)</h3>'+(areas().length?'<select onchange="setArea(this.value)"><option value="">All areas</option>'+areas().map(function(a){return '<option value="'+esc(a)+'"'+(a.toLowerCase()===areaF.toLowerCase()?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>':'')+(areaF?'<div class="tot">Due in '+esc(areaF)+': '+money(shopsF().reduce(function(a,x){var b=bal(x.id);return a+(b>0?b:0)},0))+'</div>':'')+'<div class="card">';
+   '<div class="card stat"><small>Total to collect</small><b class="red">'+money(out)+'</b></div>'+
+   '<div class="card stat"><small>Open B2B orders</small><b>'+pendingB2B+'</b></div></div>'+
+   stockBlock()+'<div class="card"><b>B2B order management</b><small style="display:block;color:var(--mute)">Create orders, update dispatch status and record customer payments.</small><button onclick="go(\'orders\')">Open B2B Orders</button></div><h3>B2B customer balances (credit / debit)</h3>'+(areas().length?'<select onchange="setArea(this.value)"><option value="">All areas</option>'+areas().map(function(a){return '<option value="'+esc(a)+'"'+(a.toLowerCase()===areaF.toLowerCase()?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>':'')+(areaF?'<div class="tot">Due in '+esc(areaF)+': '+money(shopsF().reduce(function(a,x){var b=bal(x.id);return a+(b>0?b:0)},0))+'</div>':'')+'<div class="card">';
   h+=shopsF().length?shopsF().map(function(s){return '<div class="row" onclick="open=\''+s.id+'\';render()"><div>'+esc(s.name)+(s.place?' · '+esc(s.place):'')+'<small>'+esc(s.mobile)+'</small></div><div>'+balTxt(bal(s.id))+'</div></div>'}).join(''):'<small>Add shops first in the Shops tab.</small>';
   return h+'</div>';
 }
@@ -270,7 +377,8 @@ const auth=getAuth(app);
 let unsubs=[],pending=false;
 
 window.DB={
-  add:(k,o)=>setDoc(doc(db,k,o.id),o).catch(e=>alert('Save failed: '+e.message)),
+  add:(k,o)=>setDoc(doc(db,k,o.id),o).catch(e=>{alert('Save failed: '+e.message);throw e}),
+  update:(k,id,o)=>setDoc(doc(db,k,id),o,{merge:true}).catch(e=>{alert('Update failed: '+e.message);throw e}),
   del:(k,id)=>deleteDoc(doc(db,k,id)).catch(e=>alert('Delete failed: '+e.message))
 };
 window.doLogin=()=>{
@@ -294,8 +402,8 @@ onAuthStateChanged(auth,user=>{
   window.ADMIN=!!user&&(user.email||'').toLowerCase()==='admin@frutberry.com';
   document.getElementById('login').style.display=user?'none':'block';
   document.getElementById('lo').style.display=user?'inline-block':'none';
-  if(!user){S={shops:[],sales:[],buys:[],items:[]};render();return}
-  ['shops','sales','buys','items'].forEach(k=>{
+  if(!user){S={shops:[],sales:[],buys:[],items:[],orders:[],payments:[]};render();return}
+  ['shops','sales','buys','items','orders','payments'].forEach(k=>{
     unsubs.push(onSnapshot(collection(db,k),snap=>{S[k]=snap.docs.map(d=>d.data());refresh()},e=>alert('Sync error: '+e.message)));
   });
 });
