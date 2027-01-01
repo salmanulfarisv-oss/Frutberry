@@ -29,10 +29,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <header>🍓 Frutberry B2B <button id="logoutBtn" onclick="logout()" style="display:none">Logout</button></header>
 <main id="app"><div class="card">Loading…</div></main><nav id="nav" style="display:none"></nav>
 <div id="login"><div class="card"><h2>Frutberry B2B Login</h2><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="login()">Login</button><p id="loginError" class="muted"></p></div></div>
+<script>
+// Runs even if the Firebase files fail to download
+setTimeout(()=>{if(!window.login){document.getElementById("login").style.display="none";document.getElementById("app").innerHTML='<div class="card"><h2>Could not start the app</h2><p>Check your internet connection.</p><button onclick="location.reload()">Retry</button></div>'}},15000);
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,updateDoc,addDoc,query,orderBy,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,updateDoc,addDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Keep the existing Frutberry Firebase project. Replace these values only if using another project.
 const firebaseConfig={
@@ -80,23 +84,25 @@ function dashboard(){
 }
 function customers(){
  $("app").innerHTML=`<h2>B2B Customers</h2><div class="card"><h3>Add customer</h3><div class="grid"><div><label>Business / customer name *</label><input id="cName"></div><div><label>Customer type</label><select id="cType"><option>Distributor</option><option>Wholesaler</option><option>Retailer</option><option>Institution</option><option>Other</option></select></div><div><label>Contact person</label><input id="cPerson"></div><div><label>Mobile</label><input id="cMobile" inputmode="tel"></div><div><label>Email</label><input id="cEmail" type="email"></div><div><label>GSTIN</label><input id="cGstin"></div><div><label>Address / area</label><input id="cAddress"></div><div><label>Credit limit (₹)</label><input id="cLimit" type="number" min="0"></div></div><button onclick="addCustomer()">Save customer</button></div>
- <div class="card"><input placeholder="Search customer…" oninput="customerFilter=this.value.toLowerCase();customerList()"><div id="customerList"></div></div>`;customerList();
+ <div class="card"><input placeholder="Search customer…" oninput="searchCustomers(this.value)"><div id="customerList"></div></div>`;customerList();
 }
-function customerList(){let el=$("customerList");if(!el)return;let a=data.customers.filter(c=>(c.name+" "+(c.mobile||"")+" "+(c.area||"")).toLowerCase().includes(customerFilter));el.innerHTML=a.map(c=>`<div class="row"><div><b>${esc(c.name)}</b><small>${esc(c.type||"")} · ${esc(c.mobile||"")} · ${esc(c.area||"")}</small><small>Outstanding: ${money(data.orders.filter(o=>o.customerId===c.id).reduce((s,o)=>s+orderBalance(o),0))}</small></div><div class="actions">${isAdmin()?`<button class="secondary" onclick="toggleCustomer('${c.id}',${c.active===false})">${c.active===false?"Activate":"Deactivate"}</button>`:""}</div></div>`).join("")||'<div class="empty">No customers found.</div>'}
+window.searchCustomers=v=>{customerFilter=v.toLowerCase();customerList()};
+function customerList(){let el=$("customerList");if(!el)return;let a=data.customers.filter(c=>(c.name+" "+(c.mobile||"")+" "+(c.area||"")).toLowerCase().includes(customerFilter));el.innerHTML=a.map(c=>`<div class="row"><div><b>${esc(c.name)}</b><small>${esc(c.type||"")} · ${esc(c.mobile||"")} · ${esc(c.area||"")}</small><small>Outstanding: ${money(data.orders.filter(o=>o.customerId===c.id&&o.status!=="cancelled").reduce((s,o)=>s+orderBalance(o),0))}</small></div><div class="actions">${isAdmin()?`<button class="secondary" onclick="toggleCustomer('${c.id}',${c.active===false})">${c.active===false?"Activate":"Deactivate"}</button>`:""}</div></div>`).join("")||'<div class="empty">No customers found.</div>'}
 window.addCustomer=async()=>{let name=$("cName").value.trim();if(!name)return toast("Enter customer name.");await add("b2bCustomers",{name,type:$("cType").value,contactPerson:$("cPerson").value.trim(),mobile:$("cMobile").value.trim(),email:$("cEmail").value.trim(),gstin:$("cGstin").value.trim().toUpperCase(),area:$("cAddress").value.trim(),creditLimit:moneyInput("cLimit"),active:true});toast("Customer saved.");};
 window.toggleCustomer=async(id,active)=>{if(!isAdmin())return;await patch("b2bCustomers",id,{active});};
 function customerOptions(selected=""){return data.customers.filter(c=>c.active!==false).map(c=>`<option value="${c.id}" ${selected===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}
 function orders(){
  $("app").innerHTML=`<h2>Order Management</h2><div class="card"><h3>Create B2B order</h3><div class="grid"><div><label>Customer *</label><select id="oCustomer"><option value="">Select customer</option>${customerOptions()}</select></div><div><label>Order date</label><input id="oDate" type="date" value="${today()}"></div><div><label>PO / reference no.</label><input id="oRef"></div><div><label>Required delivery date</label><input id="oDue" type="date"></div></div><h3>Order items</h3><div id="orderLines"><div class="grid line"><div><label>Product / SKU</label><input class="pName" placeholder="e.g. Frutberry Black Grape 250 ml"></div><div><label>Quantity (bottles)</label><input class="pQty" type="number" min="1"></div><div><label>Rate per bottle (₹)</label><input class="pRate" type="number" min="0" step=".01"></div></div></div><button class="secondary" onclick="addOrderLine()">+ Add item</button><p class="money">Order total: <span id="oTotal">₹0</span></p><label>Notes</label><textarea id="oNotes" rows="2"></textarea><button onclick="saveOrder()">Save order</button></div>
- <div class="card"><div class="row"><h3>Orders</h3><select style="max-width:160px" onchange="orderFilter=this.value;orderList()"><option value="all">All statuses</option><option>pending</option><option>confirmed</option><option>processing</option><option>dispatched</option><option>delivered</option><option>cancelled</option></select></div><div id="orderList"></div></div>`;orderList();$("orderLines").addEventListener("input",calcOrder);
+ <div class="card"><div class="row"><h3>Orders</h3><select style="max-width:160px" onchange="filterOrders(this.value)">${["all","pending","confirmed","processing","dispatched","delivered","cancelled"].map(s=>`<option value="${s}" ${orderFilter===s?"selected":""}>${s==="all"?"All statuses":s}</option>`).join("")}</select></div><div id="orderList"></div></div>`;orderList();$("orderLines").addEventListener("input",calcOrder);
 }
-window.addOrderLine=()=>{let d=document.createElement("div");d.className="grid line";d.innerHTML='<div><label>Product / SKU</label><input class="pName"></div><div><label>Quantity (bottles)</label><input class="pQty" type="number" min="1"></div><div><label>Rate per bottle (₹)</label><input class="pRate" type="number" min="0" step=".01"></div>'; $("orderLines").appendChild(d);d.addEventListener("input",calcOrder)};
+window.filterOrders=v=>{orderFilter=v;orderList()};
+window.addOrderLine=()=>{let d=document.createElement("div");d.className="grid line";d.innerHTML='<div><label>Product / SKU</label><input class="pName"></div><div><label>Quantity (bottles)</label><input class="pQty" type="number" min="1"></div><div><label>Rate per bottle (₹)</label><input class="pRate" type="number" min="0" step=".01"></div>';$("orderLines").appendChild(d)};
 function calcOrder(){let total=0;document.querySelectorAll(".line").forEach(l=>total+=(Number(l.querySelector(".pQty").value)||0)*(Number(l.querySelector(".pRate").value)||0));$("oTotal").textContent=money(total)}
-window.saveOrder=async()=>{let customerId=$("oCustomer").value;if(!customerId)return toast("Select a customer.");let lines=[...document.querySelectorAll(".line")].map(l=>({product:l.querySelector(".pName").value.trim(),qty:Number(l.querySelector(".pQty").value)||0,rate:Number(l.querySelector(".pRate").value)||0})).filter(x=>x.product&&x.qty>0);if(!lines.length)return toast("Add at least one valid product line.");let total=lines.reduce((s,x)=>s+x.qty*x.rate,0);let id="";let ref=await add("b2bOrders",{customerId,orderDate:$("oDate").value,requiredDate:$("oDue").value,poReference:$("oRef").value.trim(),lines,total,status:"pending",notes:$("oNotes").value.trim()});id=ref.id;await patch("b2bOrders",id,{orderNo:"FB-"+today().replaceAll("-","")+"-"+id.slice(-5).toUpperCase()});toast("B2B order saved.");};
+window.saveOrder=async()=>{let customerId=$("oCustomer").value;if(!customerId)return toast("Select a customer.");let lines=[...document.querySelectorAll(".line")].map(l=>({product:l.querySelector(".pName").value.trim(),qty:Number(l.querySelector(".pQty").value)||0,rate:Number(l.querySelector(".pRate").value)||0})).filter(x=>x.product&&x.qty>0);if(!lines.length)return toast("Add at least one valid product line.");let total=lines.reduce((s,x)=>s+x.qty*x.rate,0);let ref=await add("b2bOrders",{customerId,orderDate:$("oDate").value,requiredDate:$("oDue").value,poReference:$("oRef").value.trim(),lines,total,status:"pending",notes:$("oNotes").value.trim()});await patch("b2bOrders",ref.id,{orderNo:"FB-"+today().replaceAll("-","")+"-"+ref.id.slice(-5).toUpperCase()});toast("B2B order saved.");};
 function orderList(){let el=$("orderList");if(!el)return;let a=data.orders.filter(o=>orderFilter==="all"||o.status===orderFilter).slice().sort((x,y)=>(y.orderDate||"").localeCompare(x.orderDate||""));el.innerHTML=a.map(o=>`<div class="row"><div><b>${esc(o.orderNo||o.id.slice(-6))} · ${esc(customerName(o.customerId))}</b><small>${esc(o.orderDate||"")} · ${o.lines?.length||0} item(s)</small><small>${money(o.total)} · Balance ${money(orderBalance(o))}</small><div class="actions">${isAdmin()?`<button class="secondary" onclick="setOrderStatus('${o.id}','confirmed')">Confirm</button>`:""}<button class="secondary" onclick="setOrderStatus('${o.id}','processing')">Processing</button><button class="secondary" onclick="setOrderStatus('${o.id}','cancelled')">Cancel</button></div></div><div class="right">${status(o.status)}<small>${esc(o.poReference||"")}</small></div></div>`).join("")||'<div class="empty">No orders found.</div>'}
 window.setOrderStatus=async(id,s)=>{if(s==="cancelled"&&!isAdmin())return toast("Only admin can cancel orders.");await patch("b2bOrders",id,{status:s});};
 function dispatch(){
- $("app").innerHTML=`<h2>Dispatch Management</h2><div class="card"><h3>Record dispatch</h3><label>Order</label><select id="dOrder"><option value="">Select order</option>${data.orders.filter(o=>!["cancelled","delivered"].includes(o.status)).map(o=>`<option value="${o.id}">${esc(o.orderNo||o.id.slice(-6))} · ${esc(customerName(o.customerId))}</option>`).join("")}</select><div class="grid"><div><label>Dispatch date</label><input id="dDate" type="date" value="${today()}"></div><div><label>Invoice / challan no.</label><input id="dInvoice"></div><div><label>Vehicle / transporter</label><input id="dVehicle"></div><div><label>LR / tracking no.</label><input id="dTrack"></div></div><label>Dispatched quantity (bottles)</label><input id="dQty" type="number" min="0"><label>Notes</label><textarea id="dNotes" rows="2"></textarea><button onclick="saveDispatch()">Save dispatch</button></div><div class="card"><h3>Dispatch history</h3>${data.dispatches.slice().sort((a,b)=>(b.dispatchDate||"").localeCompare(a.dispatchDate||"")).map(d=>`<div class="row"><div><b>${esc(d.invoiceNo||"Dispatch")} · ${esc(customerName(d.customerId))}</b><small>${esc(d.dispatchDate||"")} · ${esc(d.vehicle||"")} · ${d.quantity||0} bottles</small><small>Order ${esc(d.orderNo||"")}</small></div>${status(d.status||"dispatched")}</div>`).join("")||'<div class="empty">No dispatch records.</div>'}</div>`;
+ $("app").innerHTML=`<h2>Dispatch Management</h2><div class="card"><h3>Record dispatch</h3><label>Order</label><select id="dOrder"><option value="">Select order</option>${data.orders.filter(o=>!["cancelled","delivered"].includes(o.status)).map(o=>`<option value="${o.id}">${esc(o.orderNo||o.id.slice(-6))} · ${esc(customerName(o.customerId))}</option>`).join("")}</select><div class="grid"><div><label>Dispatch date</label><input id="dDate" type="date" value="${today()}"></div><div><label>Invoice / challan no.</label><input id="dInvoice"></div><div><label>Vehicle / transporter</label><input id="dVehicle"></div><div><label>LR / tracking no.</label><input id="dTrack"></div></div><label>Dispatched quantity (bottles)</label><input id="dQty" type="number" min="0"><label>Notes</label><textarea id="dNotes" rows="2"></textarea><button onclick="saveDispatch()">Save dispatch</button></div><div class="card"><h3>Dispatch history</h3>${data.dispatches.slice().sort((a,b)=>(b.dispatchDate||"").localeCompare(a.dispatchDate||"")).map(d=>`<div class="row"><div><b>${esc(d.invoiceNo||"Dispatch")} · ${esc(customerName(d.customerId))}</b><small>${esc(d.dispatchDate||"")} · ${esc(d.vehicle||"")} · ${esc(d.quantity||0)} bottles</small><small>Order ${esc(d.orderNo||"")}</small></div>${status(d.status||"dispatched")}</div>`).join("")||'<div class="empty">No dispatch records.</div>'}</div>`;
 }
 window.saveDispatch=async()=>{let o=data.orders.find(x=>x.id===$("dOrder").value);if(!o)return toast("Select an order.");await add("b2bDispatches",{orderId:o.id,orderNo:o.orderNo||"",customerId:o.customerId,dispatchDate:$("dDate").value,invoiceNo:$("dInvoice").value.trim(),vehicle:$("dVehicle").value.trim(),trackingNo:$("dTrack").value.trim(),quantity:moneyInput("dQty"),notes:$("dNotes").value.trim(),status:"dispatched"});await patch("b2bOrders",o.id,{status:"dispatched"});toast("Dispatch saved.");};
 function payments(){
@@ -113,21 +119,33 @@ function reports(){
  <div class="card"><h3>Customer outstanding</h3><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Orders</th><th>Outstanding</th></tr></thead><tbody>${data.customers.map(c=>{let os=data.orders.filter(o=>o.customerId===c.id&&o.status!=="cancelled");return `<tr><td>${esc(c.name)}</td><td>${os.length}</td><td>${money(os.reduce((s,o)=>s+orderBalance(o),0))}</td></tr>`}).join("")}</tbody></table></div></div>
  <div class="card"><h3>Order ledger</h3><div class="tablewrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody>${data.orders.map(o=>`<tr><td>${esc(o.orderNo||o.id.slice(-6))}</td><td>${esc(customerName(o.customerId))}</td><td>${money(o.total)}</td><td>${money(approvedPayments(o.id))}</td><td>${money(orderBalance(o))}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
+let stopRole=null,loadTimer;
+function showError(title,e){
+ clearTimeout(loadTimer);$("nav").style.display="none";
+ $("app").innerHTML=`<div class="card"><h2>${esc(title)}</h2><p>${esc(e?.code||"")} ${esc(e?.message||"")}</p><button onclick="location.reload()">Retry</button></div>`;
+}
+function stopData(){unsubs.forEach(f=>f());unsubs=[]}
 function subscribe(){
- unsubs.forEach(u=>u());unsubs=[];
- [["customers","b2bCustomers"],["orders","b2bOrders"],["dispatches","b2bDispatches"],["payments","b2bPayments"]].forEach(([key,collectionName])=>{
-  unsubs.push(onSnapshot(col(collectionName),snap=>{data[key]=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast("Firestore sync error: "+e.message)));
+ stopData();let failed=false;
+ [["customers","b2bCustomers"],["orders","b2bOrders"],["dispatches","b2bDispatches"],["payments","b2bPayments"]].forEach(([key,name])=>{
+  unsubs.push(onSnapshot(col(name),snap=>{
+   data[key]=snap.docs.map(d=>({id:d.id,...d.data()}));
+   if(!failed)render();
+  },e=>{failed=true;showError("Cannot read "+name,e)}));
  });
 }
-onAuthStateChanged(auth,async u=>{
- unsubs.forEach(f=>f());unsubs=[];user=u;
+onAuthStateChanged(auth,u=>{
+ stopData();stopRole?.();stopRole=null;clearTimeout(loadTimer);user=u;
  $("login").style.display=u?"none":"block";$("logoutBtn").style.display=u?"inline-block":"none";
  if(!u){$("nav").style.display="none";$("app").innerHTML="";return;}
+ $("app").innerHTML='<div class="card">Loading…</div>';
+ loadTimer=setTimeout(()=>showError("Still loading",{message:"No reply from server. Check internet."}),10000);
  // Role is read from users/{uid}; create this document for each staff/admin account.
- const stop=onSnapshot(doc(db,"users",u.uid),snap=>{
-  if(!snap.exists()){role="staff";$("app").innerHTML='<div class="card"><h2>Account not configured</h2><p>Ask the Frutberry administrator to create your users/'+esc(u.uid)+' document and assign role: admin or staff.</p></div>';return;}
+ stopRole=onSnapshot(doc(db,"users",u.uid),snap=>{
+  clearTimeout(loadTimer);
+  if(!snap.exists()){stopData();showError("Account not configured",{message:"Ask the Frutberry administrator to create users/"+u.uid+" with role admin or staff."});return;}
   role=snap.data().role==="admin"?"admin":"staff";subscribe();
- });unsubs.push(stop);
+ },e=>showError("Cannot read your account",e));
 });
 </script>
 </body></html>
