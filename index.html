@@ -88,7 +88,7 @@ function dashboard(){
  <div class="card stat"><small>Orders today</small><b>${todayOrders.length}</b></div>
  <div class="card stat"><small>Outstanding (delivered orders)</small><b class="money">${money(outstanding())}</b></div>
  <div class="card stat"><small>Payments awaiting approval</small><b>${pending}</b></div></div>
- <div class="two"><section class="card"><h3>Recent orders</h3>${data.orders.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).slice(0,6).map(o=>`<div class="row"><div><b>${esc(o.orderNo||o.id.slice(-6))}</b><small>${esc(customerName(o.customerId))} · ${esc(o.orderDate||"")}</small></div><div class="right">${money(o.total)}<small>${status(o.status)}</small></div></div>`).join("")||'<div class="empty">No B2B orders yet.</div>'}</section>
+ <div class="two"><section class="card"><h3>Recent orders</h3>${data.orders.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).slice(0,6).map(o=>`<div class="row"><div><b style="font-size:17px">${esc(customerName(o.customerId))}</b><small style="font-size:12px">${esc(o.orderNo||o.id.slice(-6))} · ${esc(o.orderDate||"")}</small></div><div class="right">${money(o.total)}<small>${status(o.status)}</small></div></div>`).join("")||'<div class="empty">No B2B orders yet.</div>'}</section>
  <section class="card"><h3>Payments pending approval</h3>${data.payments.filter(p=>p.status==="pending").slice(0,6).map(p=>`<div class="row"><div>${esc(customerName(p.customerId))}<small>${esc(p.paymentDate||"")} · ${esc(p.mode||"")}</small></div><b>${money(p.amount)}</b></div>`).join("")||'<div class="empty">No pending payments.</div>'}</section></div>`;
 }
 function items(){
